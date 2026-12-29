@@ -137,8 +137,10 @@
     .brand-block {
       display: flex;
       align-items: baseline;
-      gap: 12px;
+      gap: 6px 12px;
+      flex-wrap: wrap;
       min-width: 0;
+      max-width: 100%;
     }
 
     .brand-title {
@@ -147,14 +149,13 @@
       font-weight: 700;
       letter-spacing: -0.025em;
       color: var(--ink-primary);
-      white-space: nowrap;
     }
 
     .spec-tag {
       font-family: var(--font-mono);
       font-size: var(--text-sm);
       color: var(--ink-muted);
-      white-space: nowrap;
+      max-width: 100%;
     }
 
     .instrument-metrics {
@@ -162,6 +163,7 @@
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
+      max-width: 100%;
     }
 
     /* Privacy Readiness Odometer */
@@ -212,6 +214,8 @@
     /* Segmented Controls (Non-Button Selection Pattern) */
     .segmented {
       display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
       background: var(--bg-recessed);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-md);
@@ -407,6 +411,8 @@
       border-radius: var(--radius-lg);
       padding: 18px;
       box-shadow: var(--shadow-hardware);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .tray {
@@ -427,6 +433,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .divider {
@@ -472,6 +479,7 @@
     .stage-3d-wrap {
       position: relative;
       height: 410px;
+      max-width: 100%;
       border-radius: var(--radius-md);
       background: linear-gradient(180deg, #F4F5F2 0%, #EAECE8 100%);
       border: 1px solid var(--border-hairline);
@@ -483,6 +491,14 @@
       width: 100%;
       height: 100%;
       cursor: grab;
+      overflow: hidden;
+    }
+
+    #three-canvas-host canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
     }
 
     #three-canvas-host:active {
@@ -1296,14 +1312,16 @@
       color: var(--emerald-ink);
     }
 
-    @container (width < 640px) {
+    @container (width < 600px) {
       table.agent-table,
+      table.agent-table caption,
       table.agent-table thead,
       table.agent-table tbody,
       table.agent-table tr,
       table.agent-table th,
       table.agent-table td {
         display: block;
+        width: 100%;
       }
 
       table.agent-table thead {
@@ -1773,6 +1791,19 @@
       }
     }
 
+    .wb-grid-cost {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.78fr) minmax(0, 1.42fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .wb-grid-cost {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 600px) {
       .instrument-bar-inner {
         padding: 10px 14px;
@@ -1785,6 +1816,17 @@
 
       .surface {
         padding: 14px;
+      }
+
+      .segmented {
+        width: 100%;
+      }
+
+      .segmented button,
+      .segmented label {
+        white-space: normal;
+        text-align: center;
+        flex: 1 1 auto;
       }
 
       .stage-3d-wrap {
@@ -2313,7 +2355,7 @@
         </div>
       </div>
 
-      <div class="wb-grid">
+      <div class="wb-grid-cost">
         <div class="surface">
           <h3 class="panel-heading"><span>Workload &amp; schedule faders</span><span id="plan-channel-note" class="mono-readout">Linq SMS: Pro-only</span></h3>
 
@@ -3074,7 +3116,7 @@
           const height = Math.max(260, host.clientHeight);
           const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-          renderer.setSize(width, height);
+          renderer.setSize(width, height, false);
           host.innerHTML = '';
           host.appendChild(renderer.domElement);
 
@@ -3356,7 +3398,7 @@
             camera.top = frustumSize / 2;
             camera.bottom = -frustumSize / 2;
             camera.updateProjectionMatrix();
-            renderer.setSize(w, h);
+            renderer.setSize(w, h, false);
           }
 
           if (typeof ResizeObserver !== 'undefined') {
@@ -4635,6 +4677,11 @@
           renderCommandList(cmdSearch.value);
         });
         cmdSearch.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            document.getElementById('cmd-dialog').close();
+            return;
+          }
           const matches = renderCommandList(cmdSearch.value);
           if (!matches.length) return;
           if (e.key === 'ArrowDown') {
