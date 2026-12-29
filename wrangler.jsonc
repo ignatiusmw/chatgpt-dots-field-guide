@@ -1,0 +1,8 @@
+{
+  // Assets-only Cloudflare Worker configuration
+  "name": "chatgpt-dots-field-guide",
+  "compatibility_date": "2026-12-29",
+  "assets": {
+    "directory": "./public"
+  }
+}
